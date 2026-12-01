@@ -964,10 +964,20 @@ def draw_description(button_x, button_y, offset_x, offset_y, description):
         offset_y (int): Where GridButtonManager is (needed for finding where to
             place hover box)
     """
-    LINES_OF_TEXT = max(1, description.count('\n') - 1)
-    rect = pygame.Rect(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT * LINES_OF_TEXT)
-    surface = game_text.multiLineSurface(description, FONT_ITEM_DESCRIPTION, rect, BLACK, WHITE, 1)
+    font = FONT_ITEM_DESCRIPTION
+    max_word_width = max((font.size(w)[0] for line in description.splitlines() for w in line.split(' ')), default=0)
+    width = max(BUTTON_WIDTH, max_word_width + 16)
+    line_height = font.get_linesize()
+    height = max(BUTTON_HEIGHT, (description.count('\n') + 1) * line_height + 16)
+    while True:
+        rect = pygame.Rect(0, 0, width, height)
+        try:
+            surface = game_text.multiLineSurface(description, font, rect, BLACK, WHITE, 1)
+            break
+        except game_text.TextRectException:
+            height += line_height * 2
     surface_rect = surface.get_rect()
     surface_rect.centerx = offset_x + button_x
-    surface_rect.top = offset_y + button_y - (LINES_OF_TEXT * BUTTON_HEIGHT)
+    surface_rect.top = offset_y + button_y - surface_rect.height
+    surface_rect.clamp_ip(config.SURFACE_MAIN.get_rect())
     config.SURFACE_MAIN.blit(surface, surface_rect)
