@@ -9,7 +9,7 @@ To reproduce every number below:
 ```bash
 python benchmark_runner.py
 ```
-Sections 6–8 can be re-run on their own (they replace only their own rows in the CSV):
+Sections 5–7 can be re-run individually (`locks`, `negative`, `danger`), replacing only their rows in the CSV:
 ```bash
 python benchmark_runner.py --only locks,negative,danger
 ```
@@ -140,7 +140,7 @@ python benchmark_runner.py --only locks,negative,danger
 
 ---
 
-## 6. Locked Doors & Keys
+## 5. Locked Doors & Keys
 
 35×35 floors, seeds 1–50 per generator, up to 3 locks each. "Solvable" requires Kahn's order to exist, its replay to succeed, *and* an independent flood-fill simulation to open every lock and reach the exit.
 
@@ -149,7 +149,7 @@ python benchmark_runner.py --only locks,negative,danger
 | Rooms + MST | 2.5 | 2.90 | 2.34 | 86 % | 6.70 ms | 73.7 ms | 100 % |
 | Recursive Backtracking | 27.2 | 1.36 | 0 | 0 % | 15.37 ms | 74.9 ms | 100 % |
 
-### 6.1 Interpretation
+### 5.1 Interpretation
 
 1. **Cut vertices alone are not enough on room floors**: there are only ≈ 2.5 per floor and few cut off a useful region. Treating a lock as a vertex cut (room seals) gives almost the full 3 locks per floor and locks the exit on 86 % of floors.
 2. **Maze floors are the opposite**: plenty of cut vertices (27 per floor) but most cut off short dead ends (< 8 tiles), and maze chambers have too many entrances to seal, so locks guard side branches and the exit is never locked.
@@ -157,7 +157,7 @@ python benchmark_runner.py --only locks,negative,danger
 
 ---
 
-## 7. Negative Edge Weights: Bellman–Ford vs Dijkstra
+## 6. Negative Edge Weights: Bellman–Ford vs Dijkstra
 
 Same 100 floors, each with 2 locks (closed), 2 shrines and 3 rifts placed exactly as in game; distances measured from the spawn.
 
@@ -168,7 +168,7 @@ Same 100 floors, each with 2 locks (closed), 2 shrines and 3 rifts placed exactl
 
 36 of 300 rifts (12 %) closed a negative cycle and were sealed (25 / 150 on room floors, 11 / 150 on mazes).
 
-### 7.1 Interpretation
+### 6.1 Interpretation
 
 1. **Dijkstra's failure is real, not theoretical**: on the graphs the planner actually uses, it returns wrong distances on a fifth of room floors and half of maze floors, by up to 6 turns.
 2. **Early exit makes Bellman–Ford practical**: about 14–27 passes instead of $V - 1$, i.e. ≈ 25× less work than the worst case. It is still ≈ 15× slower than Dijkstra, which is the price of handling negative weights; at under 35 ms it runs on each right-click without a hitch.
@@ -176,7 +176,7 @@ Same 100 floors, each with 2 locks (closed), 2 shrines and 3 rifts placed exactl
 
 ---
 
-## 8. Danger Map: One Multi-Source Search vs k Searches
+## 7. Danger Map: One Multi-Source Search vs k Searches
 
 30 room floors (35×35); $k$ enemies at random walkable tiles; walking-enemy model (mud = 3).
 
@@ -186,13 +186,13 @@ Same 100 floors, each with 2 locks (closed), 2 shrines and 3 rifts placed exactl
 | 8 | 349 | 3.43 ms | 2,792 | 29.05 ms | 8.5× | 100 % |
 | 16 | 349 | 3.75 ms | 5,583 | 58.98 ms | 15.7× | 100 % |
 
-### 8.1 Interpretation
+### 7.1 Interpretation
 
 The multi-source search settles every walkable tile exactly once whatever $k$ is, so its cost is flat, while $k$ separate searches scale linearly in $k$. The two answers matched on every tile of every instance.
 
 ---
 
-## 9. Summary
+## 8. Summary
 
 1. **A\*** matches Dijkstra's optimal cost on every test while expanding 1.7–4.3× fewer nodes.
 2. **Greedy Best-First** is the cheapest search (about half of A\*'s nodes in chases) but optimal only 60 % of the time — the price of ignoring path cost.
